@@ -1,0 +1,89 @@
+<?php
+
+namespace Tests\Feature;
+
+use Mockery;
+use Tests\TestCase;
+use Carbon\Carbon;
+use App\Utils\WorkerLog;
+use App\Http\Repositories\FailedJobRepository;
+use Illuminate\Support\Facades\Queue;
+
+class MetricsTest extends TestCase
+{
+    private string $logPath;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->logPath = tempnam(sys_get_temp_dir(), 'worker');
+        $this->app->instance(WorkerLog::class, new WorkerLog($this->logPath));
+
+        $queue = Mockery::mock();
+        $queue->shouldReceive('size')->with('{emails}')->andReturn(42);
+        Queue::shouldReceive('connection')->with('redis')->andReturn($queue);
+
+        $this->app->instance(
+            FailedJobRepository::class,
+            Mockery::mock(FailedJobRepository::class)->shouldReceive('count')->andReturn(3)->getMock()
+        );
+    }
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+        @unlink($this->logPath);
+
+        parent::tearDown();
+    }
+
+    public function testShouldReturnMetricsWithoutToken()
+    {
+        $response = $this->getJson('/api/v1/metrics');
+
+        $response->assertStatus(200);
+    }
+
+    public function testShouldReturnQueuedAndFailedJobsCount()
+    {
+        $response = $this->getJson('/api/v1/metrics');
+
+        $response->assertJsonStructure(['timestamp', 'jobs' => ['queued', 'failed', 'last_executed_at']]);
+        $response->assertJsonPath('jobs.queued', 42);
+        $response->assertJsonPath('jobs.failed', 3);
+    }
+
+    public function testShouldReturnNullLastExecutedAtWhenLogHasNoDoneLine()
+    {
+        file_put_contents($this->logPath, "  2026-12-03 12:00:00 App\Jobs\EmailSender ........ RUNNING\n");
+
+        $response = $this->getJson('/api/v1/metrics');
+
+        $response->assertJsonPath('jobs.last_executed_at', null);
+    }
+
+    public function testShouldReturnLastDoneLineAsIsoZuluLastExecutedAt()
+    {
+        file_put_contents($this->logPath, implode("\n", [
+            '  2026-12-03 11:59:58 App\Jobs\EmailSender ........ RUNNING',
+            '  2026-12-03 11:59:59 App\Jobs\EmailSender ..... 1s DONE',
+            '  2026-12-03 12:00:00 App\Jobs\EmailSender ........ RUNNING',
+            '  2026-12-03 12:00:02 App\Jobs\EmailSender ..... 2s DONE',
+            '',
+        ]));
+
+        $response = $this->getJson('/api/v1/metrics');
+
+        $response->assertJsonPath('jobs.last_executed_at', '2026-12-03T12:00:02Z');
+    }
+
+    public function testShouldReturnCurrentTimeAsIsoZuluTimestamp()
+    {
+        Carbon::setTestNow('2026-12-04 10:30:15');
+
+        $response = $this->getJson('/api/v1/metrics');
+
+        $response->assertJsonPath('timestamp', '2026-12-04T10:30:15Z');
+    }
+}

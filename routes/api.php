@@ -6,6 +6,8 @@ Route::group(['middleware' => ['client_credentials']], function () {
     Route::post('/v1/emails', 'EmailController@send');
 });
 
+Route::get('/v1/metrics', 'MetricsController@index');
+
 Route::prefix('failedJobs')->group(function () {
     Route::get('/', 'FailedJobController@getList');
     Route::delete('all', 'FailedJobController@destroyAll');
