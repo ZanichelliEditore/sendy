@@ -51,6 +51,10 @@ class WorkerLog
         $content = stream_get_contents($file);
         fclose($file);
 
-        return $content === false ? null : $content;
+        if ($content === false) {
+            return null;
+        }
+
+        return $content;
     }
 }
