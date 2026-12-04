@@ -25,7 +25,7 @@ class NotifyQueueBusy
                 return;
             }
 
-            Log::channel('slack')->error(":alert_siren: Ci sono {$event->size} email in coda su Sendy :alert_siren:");
+            Log::channel('slack')->error(":inbox_tray: Ci sono {$event->size} email in coda :inbox_tray:");
         } catch (\Exception $e) {
             Log::warning("Queue busy listener exception: " . $e->getCode() . " " . $e->getMessage());
         }
