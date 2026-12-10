@@ -18,7 +18,9 @@ class WorkerLogTest extends TestCase
 
     protected function tearDown(): void
     {
-        @unlink($this->logPath);
+        if (file_exists($this->logPath)) {
+            unlink($this->logPath);
+        }
 
         parent::tearDown();
     }

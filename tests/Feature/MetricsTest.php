@@ -36,7 +36,9 @@ class MetricsTest extends TestCase
     protected function tearDown(): void
     {
         Carbon::setTestNow();
-        @unlink($this->logPath);
+        if (file_exists($this->logPath)) {
+            unlink($this->logPath);
+        }
 
         parent::tearDown();
     }
