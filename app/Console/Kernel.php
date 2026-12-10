@@ -7,6 +7,8 @@ use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
 
 class Kernel extends ConsoleKernel
 {
+    const QUEUE_MAX_JOBS = 500;
+
     /**
      * The Artisan commands provided by your application.
      *
@@ -25,7 +27,7 @@ class Kernel extends ConsoleKernel
         $schedule->command('check:failed-jobs')->everyFifteenMinutes();
         $schedule->command('queue:monitor', [
             'redis:' . config('queue.connections.redis.queue'),
-            '--max=500',
+            '--max=' . self::QUEUE_MAX_JOBS,
         ])->everyFifteenMinutes();
         $schedule->command('clear:accessToken')->hourly();
         $schedule->command('clear:log')->hourly();

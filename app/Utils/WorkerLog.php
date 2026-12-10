@@ -8,6 +8,7 @@ class WorkerLog
 {
     const TAIL_BYTES = 65536;
     const TIMESTAMP_FORMAT = 'Y-m-d H:i:s';
+    const TIMESTAMP_LENGTH = 19;
 
     private string $path;
 
@@ -25,7 +26,7 @@ class WorkerLog
 
         foreach (array_reverse(explode("\n", $tail)) as $line) {
             $line = trim($line);
-            $timestamp = substr($line, 0, 19);
+            $timestamp = substr($line, 0, self::TIMESTAMP_LENGTH);
 
             if (str_ends_with($line, 'DONE') && Carbon::canBeCreatedFromFormat($timestamp, self::TIMESTAMP_FORMAT)) {
                 return Carbon::createFromFormat(self::TIMESTAMP_FORMAT, $timestamp);
