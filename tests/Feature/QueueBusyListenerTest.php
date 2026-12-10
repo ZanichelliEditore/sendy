@@ -42,6 +42,18 @@ class QueueBusyListenerTest extends TestCase
         event($this->queueBusy());
     }
 
+    public function testShouldRetrySlackMessageOnNextEventWhenSlackCallFails()
+    {
+        Log::shouldReceive('channel->error')->twice()->andThrow(new \Exception('Slack unavailable'));
+        Log::shouldReceive('warning')->twice()->with(\Mockery::pattern('/Slack unavailable/'));
+
+        event($this->queueBusy());
+
+        $this->assertFalse(Cache::has(NotifyQueueBusy::CACHE_KEY));
+
+        event($this->queueBusy());
+    }
+
     public function testShouldNotSendSlackMessageWhenSlackUrlIsNotConfigured()
     {
         config(['logging.channels.slack.url' => null]);

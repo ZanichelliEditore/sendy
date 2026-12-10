@@ -18,14 +18,14 @@ class NotifyQueueBusy
         }
 
         try {
-            $alreadyNotified = Cache::has(self::CACHE_KEY);
-            Cache::put(self::CACHE_KEY, true, self::CACHE_TTL);
-
-            if ($alreadyNotified) {
+            if (Cache::has(self::CACHE_KEY)) {
+                Cache::put(self::CACHE_KEY, true, self::CACHE_TTL);
                 return;
             }
 
             Log::channel('slack')->error(":inbox_tray: Ci sono {$event->size} email in coda :inbox_tray:");
+
+            Cache::put(self::CACHE_KEY, true, self::CACHE_TTL);
         } catch (\Exception $e) {
             Log::warning("Queue busy listener exception: " . $e->getCode() . " " . $e->getMessage());
         }
