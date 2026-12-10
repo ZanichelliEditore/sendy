@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use Tests\TestCase;
+use Carbon\Carbon;
 use Illuminate\Console\Scheduling\Schedule;
 use App\Listeners\NotifyQueueBusy;
 use Illuminate\Queue\Events\QueueBusy;
@@ -39,6 +40,20 @@ class QueueBusyListenerTest extends TestCase
 
         event($this->queueBusy());
         Cache::forget(NotifyQueueBusy::CACHE_KEY);
+        event($this->queueBusy());
+    }
+
+    public function testShouldSendSlackMessageAgainAfterOneCheckBelowThreshold()
+    {
+        Log::shouldReceive('channel->error')->twice();
+
+        Carbon::setTestNow('2026-12-10 10:00:00');
+        event($this->queueBusy());
+
+        Carbon::setTestNow('2026-12-10 10:15:00');
+        event($this->queueBusy());
+
+        Carbon::setTestNow('2026-12-10 10:45:00');
         event($this->queueBusy());
     }
 
