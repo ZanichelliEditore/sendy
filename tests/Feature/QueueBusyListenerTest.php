@@ -3,7 +3,7 @@
 namespace Tests\Feature;
 
 use Tests\TestCase;
-use Carbon\Carbon;
+use Illuminate\Support\Carbon;
 use Illuminate\Console\Scheduling\Schedule;
 use App\Listeners\NotifyQueueBusy;
 use Illuminate\Queue\Events\QueueBusy;

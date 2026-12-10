@@ -5,7 +5,7 @@ namespace Tests\Feature;
 use Mockery;
 use Mockery\MockInterface;
 use Tests\TestCase;
-use Carbon\Carbon;
+use Illuminate\Support\Carbon;
 use App\Utils\WorkerLog;
 use App\Http\Repositories\FailedJobRepository;
 use Illuminate\Support\Facades\Log;

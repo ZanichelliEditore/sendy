@@ -2,7 +2,7 @@
 
 namespace App\Utils;
 
-use Carbon\Carbon;
+use Illuminate\Support\Carbon;
 
 class WorkerLog
 {
