@@ -23,6 +23,10 @@ class Kernel extends ConsoleKernel
     protected function schedule(Schedule $schedule)
     {
         $schedule->command('check:failed-jobs')->everyFifteenMinutes();
+        $schedule->command('queue:monitor', [
+            config('queue.connections.redis.queue'),
+            '--max=500',
+        ])->everyFifteenMinutes();
         $schedule->command('clear:accessToken')->hourly();
         $schedule->command('clear:log')->hourly();
 
