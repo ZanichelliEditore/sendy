@@ -24,7 +24,7 @@ class Kernel extends ConsoleKernel
     {
         $schedule->command('check:failed-jobs')->everyFifteenMinutes();
         $schedule->command('queue:monitor', [
-            'redis:' . config('queue.connections.redis.queue'),
+            config('queue.connections.redis.queue'),
             '--max=500',
         ])->everyFifteenMinutes();
         $schedule->command('clear:accessToken')->hourly();

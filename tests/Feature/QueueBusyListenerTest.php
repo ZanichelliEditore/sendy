@@ -86,7 +86,7 @@ class QueueBusyListenerTest extends TestCase
             ->filter(fn($event) => str_contains($event->command, 'queue:monitor'));
 
         $this->assertCount(1, $events);
-        $this->assertStringContainsString("'redis:{emails}' --max=500", $events->first()->command);
+        $this->assertStringContainsString("'{emails}' --max=500", $events->first()->command);
         $this->assertSame('*/15 * * * *', $events->first()->expression);
     }
 }
