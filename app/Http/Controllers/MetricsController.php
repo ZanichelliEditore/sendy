@@ -23,7 +23,7 @@ class MetricsController extends Controller
                 'jobs' => [
                     'queued' => Queue::connection('redis')->size(config('queue.connections.redis.queue')),
                     'failed' => $this->failedJobRepository->count(),
-                    'last_executed_at' => $this->workerLog->lastDoneAt()?->toIso8601ZuluString(),
+                    'last_executed_at' => $this->workerLog->lastExecutedAt()?->toIso8601ZuluString(),
                 ],
             ]);
         } catch (\Throwable $e) {

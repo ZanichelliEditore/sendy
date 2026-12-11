@@ -59,7 +59,7 @@ class MetricsTest extends TestCase
         $response->assertJsonPath('jobs.failed', 3);
     }
 
-    public function testShouldReturnNullLastExecutedAtWhenLogHasNoDoneLine()
+    public function testShouldReturnNullLastExecutedAtWhenLogHasNoDoneOrFailLine()
     {
         file_put_contents($this->logPath, "  2026-12-03 12:00:00 App\Jobs\EmailSender ........ RUNNING\n");
 
@@ -68,19 +68,21 @@ class MetricsTest extends TestCase
         $response->assertJsonPath('jobs.last_executed_at', null);
     }
 
-    public function testShouldReturnLastDoneLineAsIsoZuluLastExecutedAt()
+    public function testShouldReturnLastDoneOrFailLineAsIsoZuluLastExecutedAt()
     {
         file_put_contents($this->logPath, implode("\n", [
             '  2026-12-03 11:59:58 App\Jobs\EmailSender ........ RUNNING',
             '  2026-12-03 11:59:59 App\Jobs\EmailSender ..... 1s DONE',
             '  2026-12-03 12:00:00 App\Jobs\EmailSender ........ RUNNING',
             '  2026-12-03 12:00:02 App\Jobs\EmailSender ..... 2s DONE',
+            '  2026-12-03 12:00:03 App\Jobs\EmailSender ........ RUNNING',
+            '  2026-12-03 12:00:05 App\Jobs\EmailSender ..... 2s FAIL',
             '',
         ]));
 
         $response = $this->getJson('/api/v1/metrics');
 
-        $response->assertJsonPath('jobs.last_executed_at', '2026-12-03T12:00:02Z');
+        $response->assertJsonPath('jobs.last_executed_at', '2026-12-03T12:00:05Z');
     }
 
     public function testShouldReturnCurrentTimeAsIsoZuluTimestamp()

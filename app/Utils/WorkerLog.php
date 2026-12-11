@@ -3,12 +3,14 @@
 namespace App\Utils;
 
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 
 class WorkerLog
 {
     const TAIL_BYTES = 65536;
     const TIMESTAMP_FORMAT = 'Y-m-d H:i:s';
     const TIMESTAMP_LENGTH = 19;
+    const EXECUTED_STATES = ['DONE', 'FAIL'];
 
     private string $path;
 
@@ -17,7 +19,7 @@ class WorkerLog
         $this->path = $path ?? storage_path('logs/worker.txt');
     }
 
-    public function lastDoneAt(): ?Carbon
+    public function lastExecutedAt(): ?Carbon
     {
         $tail = $this->tail();
         if ($tail === null) {
@@ -28,7 +30,7 @@ class WorkerLog
             $line = trim($line);
             $timestamp = substr($line, 0, self::TIMESTAMP_LENGTH);
 
-            if (str_ends_with($line, 'DONE') && Carbon::canBeCreatedFromFormat($timestamp, self::TIMESTAMP_FORMAT)) {
+            if (Str::endsWith($line, self::EXECUTED_STATES) && Carbon::canBeCreatedFromFormat($timestamp, self::TIMESTAMP_FORMAT)) {
                 return Carbon::createFromFormat(self::TIMESTAMP_FORMAT, $timestamp);
             }
         }

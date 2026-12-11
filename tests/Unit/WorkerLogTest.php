@@ -25,16 +25,16 @@ class WorkerLogTest extends TestCase
         parent::tearDown();
     }
 
-    private function lastDoneAt(string ...$lines): ?string
+    private function lastExecutedAt(string ...$lines): ?string
     {
         file_put_contents($this->logPath, implode("\n", $lines) . "\n");
 
-        return (new WorkerLog($this->logPath))->lastDoneAt()?->toIso8601ZuluString();
+        return (new WorkerLog($this->logPath))->lastExecutedAt()?->toIso8601ZuluString();
     }
 
     public function testShouldReturnTimestampOfLastDoneLine()
     {
-        $result = $this->lastDoneAt(
+        $result = $this->lastExecutedAt(
             '  2026-12-03 12:00:00 App\Jobs\EmailSender ........ 1s DONE',
             '  2026-12-03 12:05:00 App\Jobs\EmailSender ........ 2s DONE',
         );
@@ -42,20 +42,19 @@ class WorkerLogTest extends TestCase
         $this->assertSame('2026-12-03T12:05:00Z', $result);
     }
 
-    public function testShouldIgnoreFailAndReleasedLinesAfterLastDoneLine()
+    public function testShouldReturnTimestampOfLastFailLine()
     {
-        $result = $this->lastDoneAt(
+        $result = $this->lastExecutedAt(
             '  2026-12-03 12:00:00 App\Jobs\EmailSender ........ 1s DONE',
             '  2026-12-03 12:01:00 App\Jobs\EmailSender ........ 1s FAIL',
-            '  2026-12-03 12:02:00 App\Jobs\EmailSender ........ 1s RELEASED',
         );
 
-        $this->assertSame('2026-12-03T12:00:00Z', $result);
+        $this->assertSame('2026-12-03T12:01:00Z', $result);
     }
 
     public function testShouldIgnoreRunningLinesAndUnrelatedOutput()
     {
-        $result = $this->lastDoneAt(
+        $result = $this->lastExecutedAt(
             '  2026-12-03 12:00:00 App\Jobs\EmailSender ........ 1s DONE',
             '  2026-12-03 12:01:00 App\Jobs\EmailSender ........ RUNNING',
             '  2026-12-03 12:02:00 Worker STOPPED (max jobs reached) ........ ',
@@ -68,28 +67,29 @@ class WorkerLogTest extends TestCase
 
     public function testShouldReturnNullWhenFileIsMissing()
     {
-        $this->assertNull((new WorkerLog($this->logPath . '.missing'))->lastDoneAt());
+        $this->assertNull((new WorkerLog($this->logPath . '.missing'))->lastExecutedAt());
     }
 
     public function testShouldReturnNullWhenFileIsEmpty()
     {
         file_put_contents($this->logPath, '');
 
-        $this->assertNull((new WorkerLog($this->logPath))->lastDoneAt());
+        $this->assertNull((new WorkerLog($this->logPath))->lastExecutedAt());
     }
 
-    public function testShouldReturnNullWhenFileHasNoDoneLine()
+    public function testShouldReturnNullWhenFileHasNoDoneOrFailLine()
     {
-        $result = $this->lastDoneAt('  2026-12-03 12:00:00 App\Jobs\EmailSender ........ 1s FAIL');
+        $result = $this->lastExecutedAt('  2026-12-03 12:00:00 App\Jobs\EmailSender ........ RUNNING');
 
         $this->assertNull($result);
     }
 
-    public function testShouldSkipDoneLineWithoutValidTimestamp()
+    public function testShouldSkipDoneOrFailLineWithoutValidTimestamp()
     {
-        $result = $this->lastDoneAt(
+        $result = $this->lastExecutedAt(
             '  2026-12-03 12:00:00 App\Jobs\EmailSender ........ 1s DONE',
             'something went wrong, we are DONE',
+            'something went wrong, we will FAIL',
         );
 
         $this->assertSame('2026-12-03T12:00:00Z', $result);
