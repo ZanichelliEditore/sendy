@@ -52,7 +52,7 @@ Steps from 4 to 6 have to be executed inside docker app container since it repre
 
 6. Generate passport credentials
 
-   php artisan passport:install --uuids
+   php artisan passport:install
 
 7. Activate queue worker
 
@@ -256,7 +256,6 @@ data = res.json # get data as object using attribute .json, or use r.content
 ## Appendix
 
 - **Web:**
-
   - the application server will run in <http://localhost:8083>
   - the documentation will be automatically generated in <http://localhost:8083/api/documentation>
 
